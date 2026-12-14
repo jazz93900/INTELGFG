@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  username     String         @unique
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  profile      PlayerProfile?
+}
+
+model PlayerProfile {
+  id              String                @id @default(cuid())
+  userId          String?               @unique
+  user            User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestToken      String?               @unique
+  isGuest         Boolean               @default(true)
+  displayName     String                @default("Arcane Apprentice")
+  avatarId        String                @default("astral-mage")
+  totalScore      Int                   @default(0)
+  sigilsCollected Int                   @default(0)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  progress        GameProgress?
+  completions     LevelCompletion[]
+  scores          PlayerScore[]
+  gesturePrefs    GesturePreference?
+  accessibility   AccessibilitySetting?
+  statistics      GameplayStatistic?
+}
+
+model GameProgress {
+  id                   String        @id @default(cuid())
+  profileId            String        @unique
+  profile              PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  highestUnlockedLevel Int           @default(1)
+  sigilsUnlocked       Json          @default("[]")
+  totalPlayTimeSec     Int           @default(0)
+  lastPlayedLevel      Int           @default(1)
+  lastPlayedAt         DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+}
+
+model LevelCompletion {
+  id          String        @id @default(cuid())
+  profileId   String
+  profile     PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  levelNumber Int
+  levelName   String
+  completed   Boolean       @default(false)
+  stars       Int           @default(0)
+  bestScore   Int           @default(0)
+  bestTimeSec Int           @default(0)
+  attempts    Int           @default(0)
+  completedAt DateTime?
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([profileId, levelNumber])
+}
+
+model PlayerScore {
+  id            String        @id @default(cuid())
+  profileId     String
+  profile       PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  levelNumber   Int
+  score         Int
+  accuracy      Float         @default(100)
+  avgResponseMs Int           @default(0)
+  spellsCast    Int           @default(0)
+  assistedCount Int           @default(0)
+  durationSec   Int           @default(0)
+  createdAt     DateTime      @default(now())
+
+  @@index([profileId, levelNumber])
+}
+
+model GesturePreference {
+  id                  String        @id @default(cuid())
+  profileId           String        @unique
+  profile             PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  mappings            Json          @default("{\"open_palm\":\"shield\",\"closed_fist\":\"attack\",\"two_fingers\":\"special\",\"circular_motion\":\"portal\"}")
+  confidenceThreshold Float         @default(0.68)
+  smoothingFrames     Int           @default(4)
+  sensitivity         Float         @default(1.0)
+  calibrationDone     Boolean       @default(false)
+  updatedAt           DateTime      @updatedAt
+}
+
+model AccessibilitySetting {
+  id                        String        @id @default(cuid())
+  profileId                 String        @unique
+  profile                   PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  captionsEnabled           Boolean       @default(true)
+  visualSoundIndicators     Boolean       @default(true)
+  directionalIndicators     Boolean       @default(true)
+  highContrast              Boolean       @default(false)
+  textScale                 Float         @default(1.0)
+  animationIntensity        String        @default("full")
+  extendedTiming            Boolean       @default(false)
+  simplifiedMode            Boolean       @default(false)
+  adaptiveAssistanceEnabled Boolean       @default(true)
+  keyboardFallbackEnabled   Boolean       @default(true)
+  updatedAt                 DateTime      @updatedAt
+}
+
+model GameplayStatistic {
+  id                         String        @id @default(cuid())
+  profileId                  String        @unique
+  profile                    PlayerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  totalSessions              Int           @default(0)
+  totalGesturesAttempted     Int           @default(0)
+  totalGesturesSucceeded     Int           @default(0)
+  totalFalseActivations      Int           @default(0)
+  avgInferenceLatencyMs      Float         @default(0)
+  avgResponseTimeMs          Float         @default(0)
+  adaptiveInterventionsCount Int           @default(0)
+  recentHistory              Json          @default("[]")
+  updatedAt                  DateTime      @updatedAt
+}

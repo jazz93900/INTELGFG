@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050816;
+    color: #f1f5f9;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  .high-contrast body,
+  .high-contrast {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+}
+
+.arcane-panel {
+  background: linear-gradient(145deg, rgba(16, 25, 62, 0.85), rgba(9, 14, 38, 0.92));
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  backdrop-filter: blur(14px);
+}
+
+.high-contrast .arcane-panel {
+  background: #05070e !important;
+  border: 2px solid #38bdf8 !important;
+}
+
+.arcane-text-gradient {
+  background: linear-gradient(90deg, #22d3ee 0%, #c084fc 52%, #fde68a 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
